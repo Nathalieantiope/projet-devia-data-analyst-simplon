@@ -1,0 +1,20 @@
+import plotly.express as px
+import pandas as pd
+
+données = pd.read_csv('https://docs.google.com/spreadsheets/d/e/2PACX-1vSC4KusfFzvOsr8WJRgozzsCxrELW4G4PopUkiDbvrrV2lg0S19-zeryp02MC9WYSVBuzGCUtn8ucZW/pub?output=csv')
+
+données['CA'] = données ['prix'] * données ['qte']
+
+ca_par_produit = données.groupby('produit')['CA'].sum ().reset_index()
+
+figure = px.bar(
+    ca_par_produit,
+    x='CA',
+    y='produit', 
+    title = 'CA par produit', 
+    text_auto='.2s'
+)
+
+figure.write_html('CA-par-produit.html')
+
+print('CA-par-produit.html généré avec succès !')
