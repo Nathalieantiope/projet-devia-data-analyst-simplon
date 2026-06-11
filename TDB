@@ -1,0 +1,34 @@
+import plotly.express as px
+import pandas as pd
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots 
+
+données = pd.read_csv('https://docs.google.com/spreadsheets/d/e/2PACX-1vSC4KusfFzvOsr8WJRgozzsCxrELW4G4PopUkiDbvrrV2lg0S19-zeryp02MC9WYSVBuzGCUtn8ucZW/pub?output=csv')
+
+données['CA'] = données ['prix'] * données ['qte']
+ca_par_produit = données.groupby('produit')['CA'].sum ().reset_index()
+
+figure_globale = make_subplots(
+    rows=3, cols=1, 
+    subplot_titles = ('quantités vendues par région','quantités vendues par produit','CA par produit'),
+    specs=[[{"type":"domain"}],[{"type":"domain"}],[{"type":"xy"}]]
+)
+g1= px.pie(données, values='qte', names='region')
+g2= px.pie(données, values='qte', names='produit')
+g3= px.bar(
+    ca_par_produit,
+    x='CA',
+    y='produit', 
+    orientation='h', 
+    text_auto='.2s'
+    )
+
+for trace in g1.data:
+    figure_globale.add_trace(trace,row=1,col=1)
+for trace in g2.data:
+    figure_globale.add_trace(trace,row=2,col=1)
+for trace in g3.data:
+    figure_globale.add_trace(trace,row=3,col=1)
+
+figure_globale.write_html ('ventes-par-region2.html')
+print('ventes-par-région2.html généré avec succès !')
